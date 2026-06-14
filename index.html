@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoMarket — Roblox Item Values</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900;1000&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --cream:#FFF4DC;
+  --cream2:#FFE9B8;
+  --cream3:#FFDFA0;
+  --amber:#D4840A;
+  --amber2:#E8960F;
+  --amber3:#F5AA20;
+  --amber-light:#FBCF6A;
+  --amber-pale:rgba(212,132,10,0.12);
+  --amber-border:rgba(212,132,10,0.28);
+  --dark:#1A0F00;
+  --dark2:#2C1A00;
+  --mid:#7A5000;
+  --text:#1A0F00;
+  --text2:#5C3800;
+  --text3:#9A7040;
+  --white:#FFFFFF;
+  --rad:12px;
+  --rad-lg:18px;
+  --rad-xl:28px;
+}
+
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ───── BLOBS ───── */
+.blob-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:0.55}
+.b1{width:700px;height:700px;background:var(--amber3);top:-200px;left:-180px;animation:drift1 18s ease-in-out infinite alternate}
+.b2{width:600px;height:600px;background:#D4840A;top:100px;right:-200px;animation:drift2 22s ease-in-out infinite alternate}
+.b3{width:500px;height:500px;background:#FBCF6A;bottom:-150px;left:30%;animation:drift3 15s ease-in-out infinite alternate}
+.b4{width:350px;height:350px;background:rgba(255,220,100,0.7);top:50%;right:10%;animation:drift1 20s ease-in-out infinite alternate-reverse}
+
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,30px) scale(1.08)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1)}to{transform:translate(-35px,25px) scale(0.95)}}
+@keyframes drift3{from{transform:translate(0,0)}to{transform:translate(20px,-40px) scale(1.05)}}
+
+/* ───── PARTICLES ───── */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:0}
+.p{position:absolute;background:rgba(255,255,255,0.6);border-radius:50%;animation:floatP linear infinite}
+@keyframes floatP{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-20px) scale(1);opacity:0}}
+
+/* ───── NAV ───── */
+nav{position:sticky;top:0;z-index:300;display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:64px;
+  background:rgba(255,244,220,0.75);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+  border-bottom:1.5px solid var(--amber-border)}
+.nav-logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+.logo-icon{width:36px;height:36px;background:var(--amber);border-radius:8px;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 3px 12px rgba(212,132,10,0.4)}
+.logo-icon-inner{width:16px;height:16px;border:3px solid #fff;border-radius:3px;transform:rotate(15deg)}
+.nav-logo-text{font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;color:var(--dark);letter-spacing:-0.5px}
+.nav-logo-text span{color:var(--amber)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-link{font-size:14px;font-weight:600;color:var(--text2);text-decoration:none;padding:6px 14px;border-radius:var(--rad);transition:all 0.18s}
+.nav-link:hover{background:var(--amber-pale);color:var(--amber)}
+.nav-link.primary{background:var(--amber);color:#fff;box-shadow:0 3px 12px rgba(212,132,10,0.35)}
+.nav-link.primary:hover{background:var(--amber2);transform:translateY(-1px)}
+
+/* ───── HERO ───── */
+.hero{position:relative;z-index:1;text-align:center;padding:100px 2rem 80px;min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--amber);background:rgba(212,132,10,0.1);border:1.5px solid var(--amber-border);
+  border-radius:40px;padding:6px 16px;margin-bottom:28px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--amber);animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(212,132,10,0.4)}50%{opacity:0.3;box-shadow:0 0 0 5px rgba(212,132,10,0)}}
+
+.hero h1{font-family:'Nunito',sans-serif;font-size:clamp(52px,10vw,118px);font-weight:1000;
+  letter-spacing:-4px;line-height:0.92;color:var(--dark);margin-bottom:10px;position:relative}
+.hero h1 .word-ro{color:var(--dark)}
+.hero h1 .word-market{
+  -webkit-text-stroke:3px var(--amber);
+  color:transparent;
+  text-shadow:none}
+.hero-logo-inline{display:inline-block;width:clamp(50px,8vw,96px);height:clamp(50px,8vw,96px);
+  background:var(--amber);border-radius:16px;transform:rotate(-8deg) translateY(4px);
+  margin:0 6px;position:relative;vertical-align:middle;box-shadow:0 6px 24px rgba(212,132,10,0.45)}
+.hero-logo-inline::after{content:'';position:absolute;inset:22%;border:4px solid #fff;border-radius:5px;transform:rotate(15deg)}
+
+.hero-sub{font-size:18px;color:var(--text2);max-width:460px;margin:28px auto 36px;line-height:1.7;font-weight:500}
+
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:60px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:14px 28px;border-radius:var(--rad-lg);font-size:15px;font-weight:700;text-decoration:none;transition:all 0.2s;font-family:'Nunito',sans-serif}
+.btn-primary{background:var(--amber);color:#fff;box-shadow:0 6px 24px rgba(212,132,10,0.4);border:2px solid transparent}
+.btn-primary:hover{background:var(--dark);transform:translateY(-3px);box-shadow:0 10px 32px rgba(212,132,10,0.3)}
+.btn-secondary{background:rgba(255,255,255,0.7);color:var(--dark);border:2px solid var(--amber-border);backdrop-filter:blur(10px)}
+.btn-secondary:hover{background:#fff;border-color:var(--amber);transform:translateY(-3px)}
+
+/* ───── STATS PILLS ───── */
+.stats-row{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.stat-pill{display:flex;align-items:center;gap:10px;padding:12px 20px;background:rgba(255,255,255,0.65);
+  border:1.5px solid var(--amber-border);border-radius:50px;backdrop-filter:blur(12px)}
+.stat-num{font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;color:var(--amber)}
+.stat-label{font-size:12px;font-weight:600;color:var(--text3);letter-spacing:0.3px}
+
+/* ───── WAVY DIVIDER ───── */
+.wave-divider{position:relative;z-index:1;margin-top:-2px;line-height:0}
+.wave-divider svg{display:block;width:100%}
+
+/* ───── GAMES SECTION ───── */
+.games-section{position:relative;z-index:1;padding:80px 2rem;background:var(--amber-pale)}
+.section-label{text-align:center;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+.section-title{text-align:center;font-family:'Nunito',sans-serif;font-size:clamp(32px,5vw,52px);font-weight:900;color:var(--dark);letter-spacing:-1.5px;margin-bottom:48px}
+
+.games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;max-width:1100px;margin:0 auto}
+.game-card{background:rgba(255,255,255,0.8);border:1.5px solid var(--amber-border);border-radius:var(--rad-xl);
+  padding:28px 24px;text-decoration:none;color:inherit;transition:all 0.22s;display:flex;flex-direction:column;gap:10px;
+  backdrop-filter:blur(10px);position:relative;overflow:hidden}
+.game-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--amber3),var(--amber));transform:scaleX(0);transform-origin:left;transition:transform 0.25s}
+.game-card:hover{transform:translateY(-5px);border-color:var(--amber);box-shadow:0 12px 40px rgba(212,132,10,0.18)}
+.game-card:hover::before{transform:scaleX(1)}
+.game-emoji{font-size:36px;line-height:1}
+.game-name{font-family:'Nunito',sans-serif;font-size:18px;font-weight:800;color:var(--dark)}
+.game-count{font-size:12px;font-weight:600;color:var(--text3)}
+.game-arrow{margin-top:auto;font-size:20px;color:var(--amber);transition:transform 0.2s}
+.game-card:hover .game-arrow{transform:translateX(4px)}
+
+/* ───── DISCORD SECTION ───── */
+.discord-section{position:relative;z-index:1;padding:80px 2rem;text-align:center}
+.discord-box{max-width:580px;margin:0 auto;background:rgba(255,255,255,0.7);border:1.5px solid var(--amber-border);
+  border-radius:var(--rad-xl);padding:52px 40px;backdrop-filter:blur(16px)}
+.discord-box h2{font-family:'Nunito',sans-serif;font-size:36px;font-weight:900;color:var(--dark);letter-spacing:-1px;margin-bottom:14px}
+.discord-box p{font-size:15px;color:var(--text2);line-height:1.7;margin-bottom:32px;max-width:380px;margin-left:auto;margin-right:auto}
+.discord-btn{display:inline-flex;align-items:center;gap:10px;padding:16px 32px;background:#5865F2;color:#fff;
+  border-radius:var(--rad-lg);text-decoration:none;font-size:15px;font-weight:700;font-family:'Nunito',sans-serif;
+  box-shadow:0 6px 24px rgba(88,101,242,0.35);transition:all 0.2s}
+.discord-btn:hover{background:#4752c4;transform:translateY(-3px);box-shadow:0 10px 32px rgba(88,101,242,0.4)}
+.discord-svg{width:22px;height:22px;flex-shrink:0}
+
+/* ───── FOOTER ───── */
+footer{position:relative;z-index:1;border-top:1.5px solid var(--amber-border);padding:32px 2rem;text-align:center;background:rgba(255,244,220,0.5)}
+.footer-brand{font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;color:var(--text2);margin-bottom:8px}
+.footer-brand span{color:var(--amber)}
+.footer-desc{font-size:12px;color:var(--text3);line-height:1.8;max-width:500px;margin:0 auto 6px}
+.footer-copy{font-size:11px;color:var(--text3);opacity:0.7}
+.footer-disclaimer{font-size:10px;color:var(--text3);opacity:0.5;margin-top:4px;font-style:italic;max-width:500px;margin:4px auto 0}
+
+/* ───── RESPONSIVE ───── */
+@media(max-width:640px){
+  nav{padding:0 1.2rem}
+  .hero{padding:70px 1.2rem 60px}
+  .hero h1{letter-spacing:-2px}
+  .hero-logo-inline{display:none}
+  .discord-box{padding:36px 24px}
+  .discord-box h2{font-size:28px}
+}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--cream)}
+::-webkit-scrollbar-thumb{background:var(--amber-light);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND BLOBS -->
+<div class="blob-bg">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="blob b4"></div>
+</div>
+
+<!-- FLOATING PARTICLES -->
+<div class="particles" id="particles"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="logo-icon"><div class="logo-icon-inner"></div></div>
+    <span class="nav-logo-text">Ro<span>Market</span></span>
+  </a>
+  <div class="nav-right">
+    <a class="nav-link" href="values.html">Values</a>
+    <a class="nav-link primary" href="https://discord.gg/CRcFFJFfE3" target="_blank" rel="noopener">Discord</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow"><div class="live-dot"></div>Live Community Prices</div>
+  <h1><span class="word-ro">Ro</span><div class="hero-logo-inline"></div><span class="word-market">Market</span></h1>
+  <p class="hero-sub">The community's go-to price guide for Roblox items — real USD values sourced from Eldorado.gg and live trading data.</p>
+  <div class="hero-btns">
+    <a class="btn btn-primary" href="values.html">Browse Values →</a>
+    <a class="btn btn-secondary" href="https://discord.gg/CRcFFJFfE3" target="_blank" rel="noopener">Join Discord</a>
+  </div>
+  <div class="stats-row">
+    <div class="stat-pill"><span class="stat-num">6</span><span class="stat-label">Games Tracked</span></div>
+    <div class="stat-pill"><span class="stat-num">150+</span><span class="stat-label">Items Listed</span></div>
+    <div class="stat-pill"><span class="stat-num">Jun 2026</span><span class="stat-label">Last Updated</span></div>
+  </div>
+</section>
+
+<!-- WAVE -->
+<div class="wave-divider">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" height="60" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,30 C240,60 480,0 720,30 C960,60 1200,0 1440,30 L1440,60 L0,60 Z" fill="rgba(212,132,10,0.08)"/>
+  </svg>
+</div>
+
+<!-- GAMES -->
+<section class="games-section">
+  <div class="section-label">What We Track</div>
+  <h2 class="section-title">6 Games, Real Prices</h2>
+  <div class="games-grid">
+    <a class="game-card" href="values.html?game=sab">
+      <div class="game-emoji">🧠</div>
+      <div class="game-name">Steal a Brainrot</div>
+      <div class="game-count">25 items tracked</div>
+      <div class="game-arrow">→</div>
+    </a>
+    <a class="game-card" href="values.html?game=mm2">
+      <div class="game-emoji">🔪</div>
+      <div class="game-name">Murder Mystery 2</div>
+      <div class="game-count">25 items tracked</div>
+      <div class="game-arrow">→</div>
+    </a>
+    <a class="game-card" href="values.html?game=gag">
+      <div class="game-emoji">🌱</div>
+      <div class="game-name">Grow a Garden</div>
+      <div class="game-count">22 items tracked</div>
+      <div class="game-arrow">→</div>
+    </a>
+    <a class="game-card" href="values.html?game=ps99">
+      <div class="game-emoji">🐾</div>
+      <div class="game-name">Pet Simulator 99</div>
+      <div class="game-count">22 items tracked</div>
+      <div class="game-arrow">→</div>
+    </a>
+    <a class="game-card" href="values.html?game=bf">
+      <div class="game-emoji">🍑</div>
+      <div class="game-name">Blox Fruits</div>
+      <div class="game-count">22 items tracked</div>
+      <div class="game-arrow">→</div>
+    </a>
+    <a class="game-card" href="values.html?game=am">
+      <div class="game-emoji">🐣</div>
+      <div class="game-name">Adopt Me</div>
+      <div class="game-count">22 items tracked</div>
+      <div class="game-arrow">→</div>
+    </a>
+  </div>
+</section>
+
+<!-- DISCORD CTA -->
+<section class="discord-section">
+  <div class="discord-box">
+    <h2>Join the Community</h2>
+    <p>Get live trading alerts, discuss values, and connect with other traders in our Discord server.</p>
+    <a class="discord-btn" href="https://discord.gg/CRcFFJFfE3" target="_blank" rel="noopener">
+      <svg class="discord-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.101.12 18.143.143 18.17a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      Join our Discord
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-brand">Ro<span>Market</span></div>
+  <div class="footer-desc">Community price guide for popular Roblox games. All USD values sourced from Eldorado.gg marketplace listings and community trading data as of June 2026.</div>
+  <div class="footer-copy">© 2026 RoMarket — Not affiliated with Roblox Corporation</div>
+  <div class="footer-disclaimer">Values are approximate and change based on supply, demand, and game updates. Selling Roblox items for real money may violate Roblox's Terms of Service.</div>
+</footer>
+
+<script>
+// Floating particles
+const container = document.getElementById('particles');
+for(let i=0;i<28;i++){
+  const p=document.createElement('div');
+  p.className='p';
+  const sz=Math.random()*4+2;
+  p.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;animation-duration:${Math.random()*12+8}s;animation-delay:${Math.random()*10}s`;
+  container.appendChild(p);
+}
+</script>
+</body>
+</html>
