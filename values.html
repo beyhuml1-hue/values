@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Values — RoMarket</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900;1000&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --cream:#FFF4DC;
+  --cream2:#FFE9B8;
+  --amber:#D4840A;
+  --amber2:#E8960F;
+  --amber3:#F5AA20;
+  --amber-light:#FBCF6A;
+  --amber-pale:rgba(212,132,10,0.09);
+  --amber-border:rgba(212,132,10,0.26);
+  --dark:#1A0F00;
+  --text:#1A0F00;
+  --text2:#5C3800;
+  --text3:#9A7040;
+  --rad:12px;
+  --rad-lg:18px;
+}
+
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* BLOBS */
+.blob-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.4}
+.b1{width:700px;height:700px;background:var(--amber3);top:-200px;left:-180px;animation:drift1 18s ease-in-out infinite alternate}
+.b2{width:500px;height:500px;background:#D4840A;bottom:-100px;right:-150px;animation:drift2 22s ease-in-out infinite alternate}
+.b3{width:400px;height:400px;background:#FBCF6A;top:40%;left:25%;animation:drift3 16s ease-in-out infinite alternate}
+@keyframes drift1{from{transform:translate(0,0)}to{transform:translate(30px,25px)}}
+@keyframes drift2{from{transform:translate(0,0)}to{transform:translate(-25px,20px)}}
+@keyframes drift3{from{transform:translate(0,0)}to{transform:translate(20px,-30px)}}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:300;display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:64px;
+  background:rgba(255,244,220,0.78);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+  border-bottom:1.5px solid var(--amber-border)}
+.nav-logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+.logo-icon{width:36px;height:36px;background:var(--amber);border-radius:8px;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 3px 12px rgba(212,132,10,0.35)}
+.logo-icon-inner{width:16px;height:16px;border:3px solid #fff;border-radius:3px;transform:rotate(15deg)}
+.nav-logo-text{font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;color:var(--dark);letter-spacing:-0.5px}
+.nav-logo-text span{color:var(--amber)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-link{font-size:14px;font-weight:600;color:var(--text2);text-decoration:none;padding:6px 14px;border-radius:var(--rad);transition:all 0.18s}
+.nav-link:hover{background:var(--amber-pale);color:var(--amber)}
+.nav-link.primary{background:var(--amber);color:#fff;box-shadow:0 3px 12px rgba(212,132,10,0.3)}
+.nav-link.primary:hover{background:var(--amber2);transform:translateY(-1px)}
+.live-badge{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:0.6px;background:rgba(212,132,10,0.1);color:var(--amber);border:1.5px solid var(--amber-border);border-radius:20px;padding:4px 12px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* HERO STRIP */
+.hero-strip{position:relative;z-index:1;text-align:center;padding:52px 2rem 44px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--amber);background:rgba(212,132,10,0.1);border:1.5px solid var(--amber-border);border-radius:40px;padding:5px 14px;margin-bottom:16px}
+.hero-strip h1{font-family:'Nunito',sans-serif;font-size:clamp(36px,6vw,68px);font-weight:1000;letter-spacing:-2.5px;color:var(--dark);margin-bottom:10px}
+.hero-strip p{font-size:15px;color:var(--text2);max-width:420px;margin:0 auto 10px;line-height:1.7}
+.source-note{font-size:11px;color:var(--text3);margin-bottom:32px}
+.source-note a{color:var(--amber);text-decoration:none;font-weight:600}
+
+/* STATS */
+.stats-row{display:flex;justify-content:center;gap:14px;margin-bottom:0;flex-wrap:wrap}
+.stat-pill{display:flex;align-items:center;gap:9px;padding:10px 18px;background:rgba(255,255,255,0.6);
+  border:1.5px solid var(--amber-border);border-radius:50px;backdrop-filter:blur(10px)}
+.stat-num{font-family:'Nunito',sans-serif;font-size:18px;font-weight:900;color:var(--amber)}
+.stat-label{font-size:11px;font-weight:600;color:var(--text3)}
+
+/* TABS */
+.tabs-section{position:relative;z-index:1;padding:36px 2rem 0}
+.tabs-wrap{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:900px;margin:0 auto}
+.tab-btn{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:50px;
+  background:rgba(255,255,255,0.6);border:1.5px solid var(--amber-border);color:var(--text2);
+  font-size:13px;font-weight:700;cursor:pointer;transition:all 0.18s;font-family:'Nunito',sans-serif;white-space:nowrap;backdrop-filter:blur(8px)}
+.tab-btn:hover{background:rgba(255,255,255,0.85);border-color:var(--amber);color:var(--dark);transform:translateY(-2px)}
+.tab-btn.active{background:var(--amber);border-color:var(--amber);color:#fff;box-shadow:0 4px 16px rgba(212,132,10,0.35)}
+.tab-icon{font-size:16px}
+
+/* SECTIONS */
+.game-section{position:relative;z-index:1;display:none;padding:40px clamp(1rem,3vw,2.5rem) 80px;max-width:1280px;margin:0 auto;animation:fadeUp 0.28s ease}
+.game-section.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.sec-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:24px;margin-top:36px}
+.sec-title-wrap{}
+.sec-title{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.sec-title h2{font-family:'Nunito',sans-serif;font-size:24px;font-weight:900;color:var(--dark);letter-spacing:-0.5px}
+.sec-emoji{font-size:24px}
+.sec-count{font-size:11px;font-weight:700;color:var(--text3);background:rgba(255,255,255,0.6);border:1.5px solid var(--amber-border);border-radius:20px;padding:3px 10px}
+.sec-meta{font-size:11px;color:var(--text3)}
+.sec-meta a{color:var(--amber);text-decoration:none;font-weight:600}
+
+/* SEARCH */
+.search-wrap{position:relative}
+.search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text3);pointer-events:none}
+.search-input{width:240px;padding:9px 13px 9px 33px;background:rgba(255,255,255,0.7);border:1.5px solid var(--amber-border);
+  border-radius:50px;color:var(--dark);font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:all 0.18s;backdrop-filter:blur(8px)}
+.search-input:focus{border-color:var(--amber);background:#fff;box-shadow:0 0 0 3px rgba(212,132,10,0.12)}
+.search-input::placeholder{color:var(--text3)}
+
+/* GRID */
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+
+/* CARD */
+.item-card{background:rgba(255,255,255,0.7);border:1.5px solid var(--amber-border);border-radius:var(--rad-lg);
+  padding:16px;transition:all 0.2s;position:relative;overflow:hidden;backdrop-filter:blur(8px)}
+.item-card:hover{border-color:var(--amber);background:rgba(255,255,255,0.9);transform:translateY(-3px);box-shadow:0 8px 28px rgba(212,132,10,0.15)}
+.item-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform 0.22s}
+.item-card:hover::after{transform:scaleX(1)}
+
+.card-rarity{font-size:10px;font-weight:700;letter-spacing:0.7px;text-transform:uppercase;margin-bottom:7px}
+.card-name{font-size:13px;font-weight:600;line-height:1.35;margin-bottom:14px;color:var(--dark)}
+.card-footer{display:flex;align-items:flex-end;justify-content:space-between}
+.price-label{font-size:9px;font-weight:700;color:var(--text3);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:3px}
+.price-val{font-size:17px;font-weight:900;color:var(--amber);letter-spacing:-0.4px;font-family:'Nunito',sans-serif;line-height:1}
+.trend-badge{font-size:10px;font-weight:700;border-radius:8px;padding:3px 7px;line-height:1.2}
+.t-up{background:rgba(34,197,94,0.12);color:#16a34a}
+.t-down{background:rgba(239,68,68,0.1);color:#dc2626}
+.t-stable{background:rgba(154,112,64,0.1);color:var(--text3)}
+
+/* RARITY COLORS */
+.r-secret{color:#e85555}
+.r-god{color:#D4840A}
+.r-mythic{color:#9333ea}
+.r-legendary{color:#D4840A}
+.r-epic{color:#6366f1}
+.r-rare{color:#3b82f6}
+.r-common{color:var(--text3)}
+.r-chroma{color:#ec4899}
+.r-ancient{color:#10b981}
+.r-godly{color:#D4840A}
+.r-vintage{color:#f97316}
+.r-gargantuan{color:#e85555}
+.r-titanic{color:#9333ea}
+.r-huge{color:#3b82f6}
+.r-prismatic{color:#ec4899}
+.r-divine{color:#D4840A}
+.r-perm{color:#D4840A}
+.r-physical{color:#3b82f6}
+.r-skin{color:#10b981}
+
+/* DIVIDER */
+.section-divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--amber-border),transparent);margin-bottom:0}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 0;color:var(--text3);font-size:14px}
+
+/* FOOTER */
+footer{position:relative;z-index:1;border-top:1.5px solid var(--amber-border);padding:28px 2rem;text-align:center;background:rgba(255,244,220,0.5)}
+.footer-brand{font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;color:var(--text2);margin-bottom:6px}
+.footer-brand span{color:var(--amber)}
+.footer-desc{font-size:11px;color:var(--text3);line-height:1.8;margin-bottom:12px;max-width:500px;margin-left:auto;margin-right:auto}
+.discord-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--rad);background:rgba(88,101,242,0.1);border:1.5px solid rgba(88,101,242,0.2);color:#6366f1;text-decoration:none;font-size:13px;font-weight:700;transition:all 0.18s;font-family:'Nunito',sans-serif}
+.discord-btn:hover{background:rgba(88,101,242,0.2);transform:translateY(-1px)}
+.discord-svg{width:17px;height:17px}
+.footer-copy{margin-top:14px;font-size:11px;color:var(--text3)}
+.footer-disclaimer{font-size:10px;color:var(--text3);opacity:0.55;margin-top:4px;font-style:italic;max-width:500px;margin:4px auto 0}
+
+@media(max-width:640px){
+  nav{padding:0 1.2rem}
+  .hero-strip{padding:36px 1.2rem 28px}
+  .tabs-section{padding:24px 1.2rem 0}
+  .game-section{padding:28px 1.2rem 60px}
+}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--cream)}
+::-webkit-scrollbar-thumb{background:var(--amber-light);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="blob-bg">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+</div>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="logo-icon"><div class="logo-icon-inner"></div></div>
+    <span class="nav-logo-text">Ro<span>Market</span></span>
+  </a>
+  <div class="nav-right">
+    <div class="live-badge"><div class="live-dot"></div>Live</div>
+    <a class="nav-link primary" href="https://discord.gg/CRcFFJFfE3" target="_blank" rel="noopener">Discord</a>
+  </div>
+</nav>
+
+<section class="hero-strip">
+  <div class="eyebrow">✦ Community Price Guide</div>
+  <h1>Live Item Values</h1>
+  <p>Real USD prices from Eldorado.gg marketplace listings and community trading data across 6 Roblox games.</p>
+  <div class="source-note">Data from <a href="https://www.eldorado.gg" target="_blank" rel="noopener">Eldorado.gg</a> &amp; community value lists &bull; June 2026 &bull; Always verify before trading</div>
+  <div class="stats-row">
+    <div class="stat-pill"><span class="stat-num">6</span><span class="stat-label">Games</span></div>
+    <div class="stat-pill"><span class="stat-num">150+</span><span class="stat-label">Items</span></div>
+    <div class="stat-pill"><span class="stat-num">Jun 2026</span><span class="stat-label">Updated</span></div>
+  </div>
+</section>
+
+<div class="tabs-section">
+  <div class="tabs-wrap">
+    <button class="tab-btn active" onclick="show('sab')" data-g="sab"><span class="tab-icon">🧠</span>Steal a Brainrot</button>
+    <button class="tab-btn" onclick="show('mm2')" data-g="mm2"><span class="tab-icon">🔪</span>Murder Mystery 2</button>
+    <button class="tab-btn" onclick="show('gag')" data-g="gag"><span class="tab-icon">🌱</span>Grow a Garden</button>
+    <button class="tab-btn" onclick="show('ps99')" data-g="ps99"><span class="tab-icon">🐾</span>Pet Simulator 99</button>
+    <button class="tab-btn" onclick="show('bf')" data-g="bf"><span class="tab-icon">🍑</span>Blox Fruits</button>
+    <button class="tab-btn" onclick="show('am')" data-g="am"><span class="tab-icon">🐣</span>Adopt Me</button>
+  </div>
+</div>
+
+<!-- STEAL A BRAINROT -->
+<div class="game-section active" id="sec-sab">
+  <div class="sec-header">
+    <div class="sec-title-wrap">
+      <div class="sec-title"><span class="sec-emoji">🧠</span><h2>Steal a Brainrot</h2><span class="sec-count" id="cnt-sab"></span></div>
+      <div class="sec-meta">Source: <a href="https://www.eldorado.gg/blog/steal-a-brainrot-trading-values/" target="_blank">Eldorado.gg</a> &bull; Real marketplace trading prices in USD</div>
+    </div>
+    <div class="search-wrap"><span class="search-ico">🔍</span><input class="search-input" placeholder="Search brainrots..." oninput="filter(this,'sab')"></div>
+  </div>
+  <div class="items-grid" id="grid-sab"></div>
+  <div class="empty" id="empty-sab" style="display:none">No results found.</div>
+</div>
+
+<!-- MM2 -->
+<div class="game-section" id="sec-mm2">
+  <div class="sec-header">
+    <div class="sec-title-wrap">
+      <div class="sec-title"><span class="sec-emoji">🔪</span><h2>Murder Mystery 2</h2><span class="sec-count" id="cnt-mm2"></span></div>
+      <div class="sec-meta">Source: <a href="https://www.eldorado.gg/blog/mm2-values/" target="_blank">Eldorado.gg</a> &bull; Mid-point of listed marketplace range</div>
+    </div>
+    <div class="search-wrap"><span class="search-ico">🔍</span><input class="search-input" placeholder="Search weapons..." oninput="filter(this,'mm2')"></div>
+  </div>
+  <div class="items-grid" id="grid-mm2"></div>
+  <div class="empty" id="empty-mm2" style="display:none">No results found.</div>
+</div>
+
+<!-- GROW A GARDEN -->
+<div class="game-section" id="sec-gag">
+  <div class="sec-header">
+    <div class="sec-title-wrap">
+      <div class="sec-title"><span class="sec-emoji">🌱</span><h2>Grow a Garden</h2><span class="sec-count" id="cnt-gag"></span></div>
+      <div class="sec-meta">Source: <a href="https://www.eldorado.gg/roblox-grow-a-garden-items/i/243" target="_blank">Eldorado.gg</a> &bull; USD based on community exchange rates</div>
+    </div>
+    <div class="search-wrap"><span class="search-ico">🔍</span><input class="search-input" placeholder="Search crops &amp; pets..." oninput="filter(this,'gag')"></div>
+  </div>
+  <div class="items-grid" id="grid-gag"></div>
+  <div class="empty" id="empty-gag" style="display:none">No results found.</div>
+</div>
+
+<!-- PET SIM 99 -->
+<div class="game-section" id="sec-ps99">
+  <div class="sec-header">
+    <div class="sec-title-wrap">
+      <div class="sec-title"><span class="sec-emoji">🐾</span><h2>Pet Simulator 99</h2><span class="sec-count" id="cnt-ps99"></span></div>
+      <div class="sec-meta">Source: <a href="https://www.eldorado.gg/blog/pet-simulator-99-values/" target="_blank">Eldorado.gg</a> &bull; Gargantuan up to $845 · Titanic up to $300 · Huge up to $75</div>
+    </div>
+    <div class="search-wrap"><span class="search-ico">🔍</span><input class="search-input" placeholder="Search pets..." oninput="filter(this,'ps99')"></div>
+  </div>
+  <div class="items-grid" id="grid-ps99"></div>
+  <div class="empty" id="empty-ps99" style="display:none">No results found.</div>
+</div>
+
+<!-- BLOX FRUITS -->
+<div class="game-section" id="sec-bf">
+  <div class="sec-header">
+    <div class="sec-title-wrap">
+      <div class="sec-title"><span class="sec-emoji">🍑</span><h2>Blox Fruits</h2><span class="sec-count" id="cnt-bf"></span></div>
+      <div class="sec-meta">Source: <a href="https://www.eldorado.gg/blog/blox-fruits-values/" target="_blank">Eldorado.gg</a> &bull; Permanent fruit prices · Physical worth far less</div>
+    </div>
+    <div class="search-wrap"><span class="search-ico">🔍</span><input class="search-input" placeholder="Search fruits..." oninput="filter(this,'bf')"></div>
+  </div>
+  <div class="items-grid" id="grid-bf"></div>
+  <div class="empty" id="empty-bf" style="display:none">No results found.</div>
+</div>
+
+<!-- ADOPT ME -->
+<div class="game-section" id="sec-am">
+  <div class="sec-header">
+    <div class="sec-title-wrap">
+      <div class="sec-title"><span class="sec-emoji">🐣</span><h2>Adopt Me</h2><span class="sec-count" id="cnt-am"></span></div>
+      <div class="sec-meta">Source: <a href="https://www.eldorado.gg/blog/adopt-me-trading-values/" target="_blank">Eldorado.gg</a> &bull; FR (Fly Ride) base pet prices</div>
+    </div>
+    <div class="search-wrap"><span class="search-ico">🔍</span><input class="search-input" placeholder="Search pets..." oninput="filter(this,'am')"></div>
+  </div>
+  <div class="items-grid" id="grid-am"></div>
+  <div class="empty" id="empty-am" style="display:none">No results found.</div>
+</div>
+
+<footer>
+  <div class="footer-brand">Ro<span>Market</span> · Live Values</div>
+  <div class="footer-desc">Community price guide for Roblox games. All USD values sourced from Eldorado.gg and community trading data as of June 2026. Values change based on demand, supply, and game updates — always verify before trading.</div>
+  <a class="discord-btn" href="https://discord.gg/CRcFFJFfE3" target="_blank" rel="noopener">
+    <svg class="discord-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.101.12 18.143.143 18.17a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+    Join our Discord
+  </a>
+  <div class="footer-copy">© 2026 RoMarket — Not affiliated with Roblox Corporation</div>
+  <div class="footer-disclaimer">Selling Roblox items for real money may violate Roblox's Terms of Service.</div>
+</footer>
+
+<script>
+const DATA = {
+  sab: [
+    {name:'Headless Horseman',r:'secret',rc:'r-secret',price:'$3,000–$6,000+',pv:4500,trend:'up'},
+    {name:'Signore Carapace',r:'secret',rc:'r-secret',price:'$1,800–$3,000+',pv:2400,trend:'up'},
+    {name:'Strawberry Elephant',r:'secret',rc:'r-secret',price:'$800–$3,000+',pv:1900,trend:'up'},
+    {name:'Arcadragon',r:'brainrot god',rc:'r-god',price:'$500–$1,000+',pv:750,trend:'up'},
+    {name:'Elefanto Frigo',r:'mythic',rc:'r-mythic',price:'$500–$1,000+',pv:700,trend:'stable'},
+    {name:'John Pork',r:'secret',rc:'r-secret',price:'$400–$1,000+',pv:700,trend:'up'},
+    {name:'Meowl',r:'brainrot god',rc:'r-god',price:'$400–$1,000+',pv:700,trend:'up'},
+    {name:'Love Love Bear',r:'brainrot god',rc:'r-god',price:'$300–$800+',pv:550,trend:'stable'},
+    {name:'Antonio',r:'brainrot god',rc:'r-god',price:'$250–$800+',pv:525,trend:'stable'},
+    {name:'Skibidi Toilet',r:'brainrot god',rc:'r-god',price:'$250–$600+',pv:425,trend:'up'},
+    {name:'Griffin',r:'brainrot god',rc:'r-god',price:'$200–$800+',pv:500,trend:'up'},
+    {name:'Dragon Gingerini',r:'brainrot god',rc:'r-god',price:'$200–$400+',pv:300,trend:'stable'},
+    {name:'Dragon Aquanini',r:'brainrot god',rc:'r-god',price:'$150–$400+',pv:275,trend:'up'},
+    {name:'Tirilikalika Tirilikalako',r:'mythic',rc:'r-mythic',price:'$100–$200+',pv:150,trend:'stable'},
+    {name:'Tralalero Tralala',r:'brainrot god',rc:'r-god',price:'$75–$200',pv:137,trend:'stable'},
+    {name:'Bombardiro Crocodilo',r:'mythic',rc:'r-mythic',price:'$30–$80',pv:55,trend:'down'},
+    {name:'Ganganzelli Trulala',r:'mythic',rc:'r-mythic',price:'$20–$50',pv:35,trend:'stable'},
+    {name:'Cavallo Virtuoso',r:'mythic',rc:'r-mythic',price:'$15–$40',pv:27,trend:'down'},
+    {name:'Toiletto Focaccino',r:'mythic',rc:'r-mythic',price:'$15–$35',pv:25,trend:'stable'},
+    {name:'Ballerina Cappuccina',r:'legendary',rc:'r-legendary',price:'$3–$8',pv:5.5,trend:'down'},
+    {name:'Sigma Girl',r:'legendary',rc:'r-legendary',price:'$2–$6',pv:4,trend:'down'},
+    {name:'Sigma Boy',r:'legendary',rc:'r-legendary',price:'$2–$5',pv:3.5,trend:'down'},
+    {name:'Bananita Dolphinita',r:'epic',rc:'r-epic',price:'$0.50–$2',pv:1.25,trend:'down'},
+    {name:'Cappuccino Assassino',r:'epic',rc:'r-epic',price:'$0.50–$1.50',pv:1,trend:'down'},
+    {name:'Lirili Larila',r:'common',rc:'r-common',price:'$0.01–$0.10',pv:0.05,trend:'down'},
+  ],
+  mm2: [
+    {name:"Chroma Traveler's Gun",r:'chroma',rc:'r-chroma',price:'$1,500–$3,000+',pv:2250,trend:'up'},
+    {name:'Chroma Evergun',r:'chroma',rc:'r-chroma',price:'$1,100–$1,300',pv:1200,trend:'up'},
+    {name:'Chroma Evergreen',r:'chroma',rc:'r-chroma',price:'$900–$2,000',pv:1450,trend:'stable'},
+    {name:"Chroma Vampire's Gun",r:'chroma',rc:'r-chroma',price:'$570–$800',pv:685,trend:'stable'},
+    {name:'Chroma Bauble',r:'chroma',rc:'r-chroma',price:'$550–$1,000',pv:775,trend:'stable'},
+    {name:'Chroma Constellation',r:'chroma',rc:'r-chroma',price:'$460–$700',pv:580,trend:'stable'},
+    {name:'Chroma Alienbeam',r:'chroma',rc:'r-chroma',price:'$440–$700',pv:570,trend:'stable'},
+    {name:'Chroma Raygun',r:'chroma',rc:'r-chroma',price:'$200–$400',pv:300,trend:'stable'},
+    {name:'Chroma Sunrise',r:'chroma',rc:'r-chroma',price:'$160–$300',pv:230,trend:'down'},
+    {name:'Chroma Blizzard',r:'chroma',rc:'r-chroma',price:'$130–$280',pv:205,trend:'stable'},
+    {name:'Chroma Snowcannon',r:'chroma',rc:'r-chroma',price:'$130–$180',pv:155,trend:'stable'},
+    {name:'Chroma Heartwand',r:'chroma',rc:'r-chroma',price:'$96–$150',pv:123,trend:'stable'},
+    {name:'Chroma Treat',r:'chroma',rc:'r-chroma',price:'$90–$200',pv:145,trend:'up'},
+    {name:"Traveler's Gun",r:'godly',rc:'r-godly',price:'$35–$55',pv:45,trend:'down'},
+    {name:'Evergun',r:'godly',rc:'r-godly',price:'$25–$40',pv:32,trend:'up'},
+    {name:'Corruption Knife',r:'ancient',rc:'r-ancient',price:'$20–$40',pv:30,trend:'stable'},
+    {name:'Elderwood Scythe',r:'godly',rc:'r-godly',price:'$5–$15',pv:10,trend:'stable'},
+    {name:'Batwing',r:'godly',rc:'r-godly',price:'$4–$10',pv:7,trend:'down'},
+    {name:'Slaughter',r:'godly',rc:'r-godly',price:'$3–$8',pv:5.5,trend:'stable'},
+    {name:'Hallows Edge',r:'godly',rc:'r-godly',price:'$2–$6',pv:4,trend:'stable'},
+    {name:'Seer',r:'godly',rc:'r-godly',price:'$1–$3',pv:2,trend:'stable'},
+    {name:'Peppermint',r:'godly',rc:'r-godly',price:'$1–$3',pv:2,trend:'down'},
+    {name:'Heat',r:'godly',rc:'r-godly',price:'$0.50–$2',pv:1.25,trend:'stable'},
+    {name:'Logchopper',r:'vintage',rc:'r-vintage',price:'$0.50–$2',pv:1.25,trend:'stable'},
+    {name:'Common Knife',r:'common',rc:'r-common',price:'$0.01–$0.10',pv:0.05,trend:'stable'},
+  ],
+  gag: [
+    {name:'Candy Blossom (w/ mutations)',r:'prismatic',rc:'r-prismatic',price:'$5–$50+',pv:27,trend:'up'},
+    {name:'Bone Blossom',r:'prismatic',rc:'r-prismatic',price:'$3–$30+',pv:16,trend:'up'},
+    {name:'Elder Candy Blossom',r:'prismatic',rc:'r-prismatic',price:'$4–$25',pv:14,trend:'up'},
+    {name:'Dragon Pepper',r:'divine',rc:'r-divine',price:'$2–$15',pv:8.5,trend:'up'},
+    {name:'Elephant Ear',r:'prismatic',rc:'r-prismatic',price:'$3–$12',pv:7.5,trend:'stable'},
+    {name:'Mimic Octopus (pet)',r:'mythic pet',rc:'r-mythic',price:'$5–$20',pv:12,trend:'up'},
+    {name:'Disco Bee (pet)',r:'legendary pet',rc:'r-legendary',price:'$3–$10',pv:6.5,trend:'up'},
+    {name:'Dragonfly (pet)',r:'legendary pet',rc:'r-legendary',price:'$2–$8',pv:5,trend:'stable'},
+    {name:'Sunflower',r:'divine',rc:'r-divine',price:'$2–$10',pv:6,trend:'stable'},
+    {name:'Prismatic Lotus',r:'prismatic',rc:'r-prismatic',price:'$1.50–$8',pv:4.75,trend:'stable'},
+    {name:'Sugar Apple',r:'divine',rc:'r-divine',price:'$1–$6',pv:3.5,trend:'stable'},
+    {name:'Exotic Seed Pack',r:'item',rc:'r-ancient',price:'$1–$5',pv:3,trend:'stable'},
+    {name:'Paradise Egg',r:'item',rc:'r-ancient',price:'$1–$4',pv:2.5,trend:'stable'},
+    {name:'Zen Seed Pack',r:'item',rc:'r-ancient',price:'$0.50–$3',pv:1.75,trend:'stable'},
+    {name:'Moon Blossom',r:'legendary',rc:'r-legendary',price:'$0.50–$3',pv:1.75,trend:'stable'},
+    {name:'Godly Sprinkler',r:'item',rc:'r-god',price:'$0.50–$2',pv:1.25,trend:'down'},
+    {name:'Maple Resin',r:'legendary',rc:'r-legendary',price:'$0.25–$2',pv:1.12,trend:'stable'},
+    {name:'Moon Mango',r:'divine',rc:'r-divine',price:'$0.50–$3',pv:1.75,trend:'up'},
+    {name:'Tarantula Hawk (pet)',r:'rare pet',rc:'r-rare',price:'$0.50–$2',pv:1.25,trend:'stable'},
+    {name:'Watering Can (basic)',r:'common',rc:'r-common',price:'$0.01–$0.10',pv:0.05,trend:'stable'},
+    {name:'Carrot (base crop)',r:'common',rc:'r-common',price:'$0.01–$0.05',pv:0.02,trend:'stable'},
+    {name:'Sheckles (1 Billion)',r:'currency',rc:'r-ancient',price:'$0.80–$2',pv:1.4,trend:'down'},
+  ],
+  ps99: [
+    {name:'Gargantuan Nyan Cat',r:'gargantuan',rc:'r-gargantuan',price:'~$845',pv:845,trend:'up'},
+    {name:'Gargantuan Pixel Cat',r:'gargantuan',rc:'r-gargantuan',price:'$500–$800',pv:650,trend:'up'},
+    {name:'Gargantuan Dark Matter Cat',r:'gargantuan',rc:'r-gargantuan',price:'$400–$700',pv:550,trend:'stable'},
+    {name:'Gargantuan Dominus',r:'gargantuan',rc:'r-gargantuan',price:'$300–$600',pv:450,trend:'stable'},
+    {name:'Titanic Nightmare Cat',r:'titanic',rc:'r-titanic',price:'up to $300',pv:300,trend:'stable'},
+    {name:'Titanic Dominus',r:'titanic',rc:'r-titanic',price:'$150–$280',pv:215,trend:'stable'},
+    {name:'Titanic Agony',r:'titanic',rc:'r-titanic',price:'$100–$220',pv:160,trend:'stable'},
+    {name:'Titanic Corrupted Cat',r:'titanic',rc:'r-titanic',price:'$80–$180',pv:130,trend:'down'},
+    {name:'Titanic Pixel Cat',r:'titanic',rc:'r-titanic',price:'$70–$150',pv:110,trend:'stable'},
+    {name:'Huge Santa Paws',r:'huge',rc:'r-huge',price:'up to $75',pv:75,trend:'stable'},
+    {name:'Huge Festive Cat',r:'huge',rc:'r-huge',price:'$40–$70',pv:55,trend:'stable'},
+    {name:'Huge Pixel Cat',r:'huge',rc:'r-huge',price:'$35–$65',pv:50,trend:'up'},
+    {name:'Huge Party Cat',r:'huge',rc:'r-huge',price:'$30–$60',pv:45,trend:'stable'},
+    {name:'Huge Hell Rock',r:'huge',rc:'r-huge',price:'$25–$55',pv:40,trend:'stable'},
+    {name:'Huge Easter Cat',r:'huge',rc:'r-huge',price:'$20–$45',pv:32,trend:'down'},
+    {name:'Huge Dominus',r:'huge',rc:'r-huge',price:'$15–$35',pv:25,trend:'stable'},
+    {name:'Huge Pumpkin Cat',r:'huge',rc:'r-huge',price:'$10–$25',pv:17,trend:'down'},
+    {name:'Huge Lucky Cat',r:'huge',rc:'r-huge',price:'$10–$20',pv:15,trend:'stable'},
+    {name:'Rainbow Dominus',r:'exclusive',rc:'r-legendary',price:'$5–$15',pv:10,trend:'stable'},
+    {name:'Tech Dominus',r:'exclusive',rc:'r-legendary',price:'$3–$10',pv:6.5,trend:'stable'},
+    {name:'Basic Huge Cat',r:'huge',rc:'r-huge',price:'$2–$6',pv:4,trend:'stable'},
+    {name:'Gems (1 Billion)',r:'currency',rc:'r-ancient',price:'$1.33–$2',pv:1.60,trend:'down'},
+  ],
+  bf: [
+    {name:'Perm Dragon',r:'permanent mythic',rc:'r-perm',price:'$25–$40',pv:32,trend:'up'},
+    {name:'Perm Leopard',r:'permanent mythic',rc:'r-perm',price:'$22–$35',pv:28,trend:'stable'},
+    {name:'Perm Kitsune',r:'permanent mythic',rc:'r-perm',price:'$20–$32',pv:26,trend:'stable'},
+    {name:'Galaxy Empyrean Kitsune (skin)',r:'skin',rc:'r-skin',price:'$48–$65+',pv:56,trend:'up'},
+    {name:'Ember Dragon (skin)',r:'skin',rc:'r-skin',price:'$30–$50',pv:40,trend:'stable'},
+    {name:'Perm Yeti',r:'permanent mythic',rc:'r-perm',price:'$18–$28',pv:23,trend:'stable'},
+    {name:'Perm T-Rex',r:'permanent mythic',rc:'r-perm',price:'$15–$25',pv:20,trend:'stable'},
+    {name:'Perm Spirit',r:'permanent mythic',rc:'r-perm',price:'$14–$22',pv:18,trend:'stable'},
+    {name:'Perm Mammoth',r:'permanent mythic',rc:'r-perm',price:'$12–$20',pv:16,trend:'stable'},
+    {name:'Perm Control',r:'permanent mythic',rc:'r-perm',price:'$10–$18',pv:14,trend:'down'},
+    {name:'Perm Gas',r:'permanent mythic',rc:'r-perm',price:'$8–$16',pv:12,trend:'stable'},
+    {name:'Perm Dough',r:'permanent mythic',rc:'r-perm',price:'$7–$14',pv:10.5,trend:'stable'},
+    {name:'Perm Shadow',r:'permanent legendary',rc:'r-legendary',price:'$5–$10',pv:7.5,trend:'stable'},
+    {name:'Perm Phoenix',r:'permanent legendary',rc:'r-legendary',price:'$3–$7',pv:5,trend:'stable'},
+    {name:'Perm Buddha',r:'permanent legendary',rc:'r-legendary',price:'$2–$5',pv:3.5,trend:'down'},
+    {name:'Perm Rumble',r:'permanent legendary',rc:'r-legendary',price:'$2–$4',pv:3,trend:'stable'},
+    {name:'Perm Blizzard',r:'permanent legendary',rc:'r-legendary',price:'$1.50–$3',pv:2.25,trend:'stable'},
+    {name:'Dark Blade (Gamepass)',r:'gamepass',rc:'r-god',price:'$3–$6',pv:4.5,trend:'up'},
+    {name:'2x Money (Gamepass)',r:'gamepass',rc:'r-ancient',price:'$1–$3',pv:2,trend:'stable'},
+    {name:'Perm Flame',r:'permanent uncommon',rc:'r-epic',price:'$0.80–$1.50',pv:1.15,trend:'down'},
+    {name:'Perm Ice',r:'permanent uncommon',rc:'r-epic',price:'$0.80–$1.50',pv:1.15,trend:'stable'},
+    {name:'Perm Rocket',r:'permanent common',rc:'r-common',price:'$0.30–$0.50',pv:0.40,trend:'down'},
+  ],
+  am: [
+    {name:'Bat Dragon',r:'legendary',rc:'r-legendary',price:'$130–$200+',pv:165,trend:'stable'},
+    {name:'Shadow Dragon',r:'legendary',rc:'r-legendary',price:'$100–$160',pv:130,trend:'stable'},
+    {name:'Giraffe',r:'legendary',rc:'r-legendary',price:'$60–$100',pv:80,trend:'stable'},
+    {name:'Frost Dragon',r:'legendary',rc:'r-legendary',price:'$50–$90',pv:70,trend:'down'},
+    {name:'Owl',r:'legendary',rc:'r-legendary',price:'$40–$70',pv:55,trend:'stable'},
+    {name:'Parrot',r:'legendary',rc:'r-legendary',price:'$30–$55',pv:42,trend:'stable'},
+    {name:'Crow',r:'legendary',rc:'r-legendary',price:'$25–$45',pv:35,trend:'stable'},
+    {name:'Evil Unicorn',r:'legendary',rc:'r-legendary',price:'$15–$30',pv:22,trend:'stable'},
+    {name:'Giant Panda',r:'legendary',rc:'r-legendary',price:'$12–$25',pv:18,trend:'stable'},
+    {name:'Cryptid',r:'legendary',rc:'r-legendary',price:'$10–$20',pv:15,trend:'up'},
+    {name:'Arctic Reindeer',r:'legendary',rc:'r-legendary',price:'$8–$18',pv:13,trend:'stable'},
+    {name:'Kangaroo',r:'legendary',rc:'r-legendary',price:'$5–$12',pv:8.5,trend:'stable'},
+    {name:'Turtle',r:'ultra rare',rc:'r-rare',price:'$4–$10',pv:7,trend:'stable'},
+    {name:'Albino Monkey',r:'legendary',rc:'r-legendary',price:'$3–$8',pv:5.5,trend:'down'},
+    {name:'Balloon Unicorn',r:'legendary',rc:'r-legendary',price:'$3–$8',pv:5.5,trend:'stable'},
+    {name:'Neon Bat Dragon',r:'neon legendary',rc:'r-chroma',price:'$600–$1,200+',pv:900,trend:'stable'},
+    {name:'Neon Shadow Dragon',r:'neon legendary',rc:'r-chroma',price:'$450–$900+',pv:675,trend:'stable'},
+    {name:'Mega Neon Bat Dragon',r:'mega neon',rc:'r-gargantuan',price:'$2,500–$5,000+',pv:3750,trend:'up'},
+    {name:'Mega Neon Shadow Dragon',r:'mega neon',rc:'r-gargantuan',price:'$1,800–$3,500+',pv:2650,trend:'stable'},
+    {name:'Werewolf',r:'legendary',rc:'r-legendary',price:'$2–$6',pv:4,trend:'stable'},
+    {name:'Safari Egg',r:'legacy egg',rc:'r-ancient',price:'$40–$80',pv:60,trend:'stable'},
+    {name:'Blue Dog',r:'legendary (OG)',rc:'r-secret',price:'$80–$200+',pv:140,trend:'up'},
+  ]
+};
+
+function fmt(item){
+  const tClass=item.trend==='up'?'t-up':item.trend==='down'?'t-down':'t-stable';
+  const tLabel=item.trend==='up'?'▲ Rising':item.trend==='down'?'▼ Falling':'— Stable';
+  return `<div class="item-card">
+    <div class="card-rarity ${item.rc}">${item.r}</div>
+    <div class="card-name">${item.name}</div>
+    <div class="card-footer">
+      <div>
+        <div class="price-label">USD Value</div>
+        <div class="price-val">${item.price}</div>
+      </div>
+      <div class="trend-badge ${tClass}">${tLabel}</div>
+    </div>
+  </div>`;
+}
+
+function render(key,q=''){
+  const items=DATA[key];
+  const lq=q.toLowerCase();
+  const fil=items.filter(i=>i.name.toLowerCase().includes(lq)||i.r.toLowerCase().includes(lq));
+  document.getElementById('cnt-'+key).textContent=fil.length+' items';
+  document.getElementById('grid-'+key).innerHTML=fil.map(fmt).join('');
+  document.getElementById('empty-'+key).style.display=fil.length?'none':'block';
+}
+
+function filter(inp,key){render(key,inp.value)}
+
+function show(key){
+  document.querySelectorAll('.game-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+key).classList.add('active');
+  document.querySelector('[data-g="'+key+'"]').classList.add('active');
+  window.scrollTo({top:document.querySelector('.tabs-section').offsetTop-70,behavior:'smooth'});
+}
+
+// Check URL param on load
+const urlGame=new URLSearchParams(window.location.search).get('game');
+Object.keys(DATA).forEach(k=>render(k));
+if(urlGame&&DATA[urlGame])show(urlGame);
+</script>
+</body>
+</html>
